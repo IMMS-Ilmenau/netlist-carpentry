@@ -7,7 +7,7 @@ from typing import List, Union
 
 import pytest
 
-from netlist_carpentry import LOG, Circuit, Direction, Module, ReadConfig, Signal, read, run_equiv, run_eqy
+from netlist_carpentry import LOG, Circuit, Direction, Module, ReadConfig, Signal, read, read_yosys, run_equiv, run_eqy
 from netlist_carpentry.core.exceptions import UnsupportedOperationError, VerilogSyntaxError
 from netlist_carpentry.core.types import SignalArray
 from netlist_carpentry.utils.gate_lib_dataclasses import BRAMParams
@@ -388,6 +388,22 @@ def test_en_array(read_config: ReadConfig) -> None:
     assert r4 == {4: Signal.HIGH}
     with pytest.raises(IndexError):
         ram.en_array(5, 'r')
+
+
+def test_no_rst() -> None:
+    circuit = read_yosys(Path('tests/files/test_mem_no_rst.ys'))
+    assert 'test_mem_no_rst' in circuit
+    m = circuit['test_mem_no_rst']
+    assert '§memwr_v2' in m.instances_by_types  # No BRAM, just read and write cells
+    assert '§memrd_v2' in m.instances_by_types
+    for inst in m.instances_by_types['§memwr_v2']:
+        assert inst.parameters['CLK_ENABLE'] == 1  # always enabled
+        assert inst.parameters['CLK_POLARITY'] == Signal.HIGH
+    for inst in m.instances_by_types['§memrd_v2']:
+        assert isinstance(inst.parameters['RST_VALUE'], SignalArray)
+        assert str(inst.parameters['RST_VALUE']) == 'xxxxxxxx'
+        assert inst.parameters['INIT_VALUE'] == 'xxxxxxxx'
+        assert inst.parameters['CLK_POLARITY'] == Signal.LOW
 
 
 if __name__ == '__main__':

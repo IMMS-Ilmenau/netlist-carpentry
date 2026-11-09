@@ -174,9 +174,7 @@ class CellData(NetlistContent):
                 p_dict[new] = p_dict.pop(old)
         return p_dict
 
-    def build_instance(
-        self, module_definitions: Set[str], net_number_map: Dict[PositiveInt, WireSegmentPath], module: Module, inst_name: str
-    ) -> Instance:
+    def build_instance(self, module_definitions: Set[str], net_number_map: Dict[PositiveInt, WireSegmentPath], module: Module, inst_name: str) -> Instance:
         """Builds an instance object from the data of this object and the given name and adds it to the given module.
 
         The `net_number_map` is required to map connection numbers to actual instances from the given module.
@@ -263,7 +261,11 @@ class CellData(NetlistContent):
         if self.parameters:
             if old_param_key in self.parameters:
                 val_int = self._try_get_int(self.parameters[old_param_key])
-                setattr(inst.parameters, new_param_key, value_fnc(val_int))
+                if isinstance(val_int, int):
+                    setattr(inst.parameters, new_param_key, value_fnc(val_int))
+                else:
+                    setattr(inst.parameters, new_param_key, SignalArray.from_bin(val_int))  # If contains x or z
+
                 if delete_old and hasattr(inst.parameters, old_param_key):
                     delattr(inst.parameters, old_param_key)
 

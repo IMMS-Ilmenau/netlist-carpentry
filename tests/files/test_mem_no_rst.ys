@@ -1,0 +1,2 @@
+read_slang tests/files/test_mem_no_rst.sv
+hierarchy -auto-top
