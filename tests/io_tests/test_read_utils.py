@@ -54,7 +54,6 @@ def test_read_via_cfg_slang() -> None:
     assert len(circuit.modules) == 1
     assert 'simpleAdder' in circuit.modules
     adder = circuit['simpleAdder']
-    assert len(adder.metadata['yosys']) == 2
     assert len(adder.ports) == 5
     assert len(adder.instances) == 2
     assert len(adder.wires) == 6

@@ -53,7 +53,7 @@ def test_some_paths() -> None:
     fs = rc.read_pass.splitlines()
     assert 'ghdl -read ' in fs[0] and '/yosys_file_test_dir/a.vhdl' in fs[0]
     assert 'read_json ' in fs[1] and '/yosys_file_test_dir/b.Json' in fs[1]
-    assert 'read_verilog -sv ' in fs[2] and '/yosys_file_test_dir/c.SV' in fs[2]
+    assert 'read_slang ' in fs[2] and '/yosys_file_test_dir/c.SV' in fs[2]
     assert 'read_verilog ' in fs[3] and '/yosys_file_test_dir/d.v' in fs[3]
     assert 'ghdl -read ' in fs[4] and '/yosys_file_test_dir/e.vhd' in fs[4]
 
@@ -173,11 +173,11 @@ def test_environment_activation() -> None:
 
 
 def test_yosys_modules() -> None:
-    rc = ReadConfig(files=['tests/files/simpleAdder.v'], yosys_plugins=['ghdl', 'slang'])
+    rc = ReadConfig(files=['tests/files/test_mem_no_rst.sv'], yosys_plugins=['ghdl', 'slang'])
     assert rc.yosys_plugins == ['ghdl', 'slang']
     assert rc.yosys_plugin_str == '-m ghdl -m slang'
     assert 'read_slang ' in rc.read_pass
-    assert 'tests/files/simpleAdder.v' in rc.read_pass
+    assert 'tests/files/test_mem_no_rst.sv' in rc.read_pass
     rc.yosys_plugins.clear()
     assert rc.yosys_plugin_str == ''
     rc.yosys_plugins = None

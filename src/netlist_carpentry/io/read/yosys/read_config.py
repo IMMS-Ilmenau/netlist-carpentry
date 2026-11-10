@@ -107,9 +107,13 @@ opt; clean
 
     def _read_files(self, f: Path) -> List[str]:
         ext_dict = {'.v': 'read_verilog', '.sv': 'read_verilog -sv', '.json': 'read_json', '.vhd': 'ghdl -read', '.vhdl': 'ghdl -read'}
-        if self.yosys_plugins is not None and 'slang' in self.yosys_plugins:
+        slang_specified = self.yosys_plugins is not None and 'slang' in self.yosys_plugins  # user-specified
+        try:
+            slang_optional = self.command_available('read_slang')  # preferably use read_slang if possible
+        except Exception:
+            slang_optional = False
+        if slang_specified or slang_optional:
             ext_dict['.sv'] = 'read_slang'
-            ext_dict['.v'] = 'read_slang'
         if os.path.isdir(f):
             fs = []
             for file in sorted(os.listdir(f)):
