@@ -15,9 +15,18 @@ class ReadConfig(BaseModel):
     files: List[Path]
     """A list of paths for readable design files, which Yosys should read.
 
-    May contain Verilog, SystemVerilog, JSON and VHDL (if GHDL is installed and loaded).
+    May contain Verilog, SystemVerilog, JSON and VHDL (if GHDL is installed and loaded) or f-files.
     May also contain paths to directories.
-    In this case, each file within the directory must be in one of the mentioned formats."""
+    In this case, each file within the directory must be in one of the mentioned formats.
+
+    Mapping of extensions to Yosys passes:
+    - `.v`: `read_verilog`
+    - `.sv`: `read_verilog -sv` (if SLang is missing) or `read_slang`
+    - `.vhd` or `.vhdl`: `ghdl -read` (requires the GHDL plugin)
+    - `.json`: `read_json`
+    - `.f`: `read_slang -F` (requires SLang, paths in the file are considered relative to the file itself)
+
+    """
     output: Optional[Path] = None
     """The path to the output location, where the resulting generic netlist will be stored.
 
@@ -106,7 +115,7 @@ opt; clean
         return '\n'.join(read_cmds)
 
     def _read_files(self, f: Path) -> List[str]:
-        ext_dict = {'.v': 'read_verilog', '.sv': 'read_verilog -sv', '.json': 'read_json', '.vhd': 'ghdl -read', '.vhdl': 'ghdl -read'}
+        ext_dict = {'.v': 'read_verilog', '.sv': 'read_verilog -sv', '.json': 'read_json', '.vhd': 'ghdl -read', '.vhdl': 'ghdl -read', '.f': 'read_slang -F'}
         slang_specified = self.yosys_plugins is not None and 'slang' in self.yosys_plugins  # user-specified
         try:
             slang_optional = self.command_available('read_slang')  # preferably use read_slang if possible

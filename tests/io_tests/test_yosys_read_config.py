@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from netlist_carpentry import CFG, LOG, ReadConfig
+from netlist_carpentry import CFG, LOG, ReadConfig, read, run_equiv
 from netlist_carpentry.core.exceptions import YosysError
 
 
@@ -56,6 +56,7 @@ def test_some_paths() -> None:
     assert 'read_slang ' in fs[2] and '/yosys_file_test_dir/c.SV' in fs[2]
     assert 'read_verilog ' in fs[3] and '/yosys_file_test_dir/d.v' in fs[3]
     assert 'ghdl -read ' in fs[4] and '/yosys_file_test_dir/e.vhd' in fs[4]
+    assert 'read_slang -F ' in fs[5] and '/yosys_file_test_dir/f.f' in fs[5]
 
     rc.files.pop(0)
     with pytest.raises(YosysError, match=r'No files to read! Input file list was empty!'):
@@ -344,11 +345,15 @@ def test_command_available() -> None:
     cfg = ReadConfig(files=[])
     available = cfg.command_available('read_verilog')
     assert available is True
+    available = cfg.command_available('read_slang')
+    assert available is True
     available = cfg.command_available('some_invalid_command')
     assert available is False
 
     CFG.yosys_executable = 'yowasp-yosys'
     available = cfg.command_available('read_verilog')
+    assert available is True
+    available = cfg.command_available('read_slang')
     assert available is True
     available = cfg.command_available('some_invalid_command')
     assert available is False
@@ -397,6 +402,19 @@ write_verilog -sv {p4}
     CFG.yosys_executable = tmp
     assert rc.yosys_executable == 'yosys'
     assert target_str == found_str
+
+
+def test_f_file() -> None:
+    cfg = ReadConfig(files=[Path('tests/files/hierarchicalAdder.f')])
+    assert 'read_slang -F /' in cfg.read_pass
+    assert '/tests/files/hierarchicalAdder.f' in cfg.read_pass
+
+    c1 = read(cfg)
+    assert c1.top_name == 'hierarchicalAdder'
+    c2 = read([Path('tests/files/simpleAdder.v'), Path('tests/files/hierarchicalAdder.v')])
+    assert c2.top_name == 'hierarchicalAdder'
+    proc = run_equiv(c1, c2, quiet=True)
+    assert proc.returncode == 0
 
 
 if __name__ == '__main__':
