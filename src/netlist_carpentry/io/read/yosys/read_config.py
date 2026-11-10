@@ -123,13 +123,16 @@ opt; clean
             slang_optional = False
         if slang_specified or slang_optional:
             ext_dict['.sv'] = 'read_slang'
+        suffix = f.suffix.lower()
         if os.path.isdir(f):
             fs = []
             for file in sorted(os.listdir(f)):
                 fs.extend(self._read_files(f / file))
             return fs
-        elif f.suffix.lower() in ext_dict:
-            return [f'{ext_dict[f.suffix.lower()]} {f.expanduser().resolve().as_posix()}']
+        elif suffix in ext_dict:
+            if suffix == '.f' and self.top is not None:  # Directly apply the hierarchy elaboration during read_slang
+                return [f'{ext_dict[suffix]} {f.expanduser().resolve().as_posix()} --top {self.top}']
+            return [f'{ext_dict[suffix]} {f.expanduser().resolve().as_posix()}']
         else:
             raise YosysError(f'Cannot find a Yosys read pass for {f.name!r}: Unknown format {f.suffix!r}!')
 

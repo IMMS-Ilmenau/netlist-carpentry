@@ -81,18 +81,18 @@ def test_includes() -> None:
     rc = ReadConfig(files=[Path('tests/files/simpleAdder.v')], includes=[Path('tests/files'), Path('tests/files/gen/')])
 
     inc_lns = rc.include_pass.splitlines()
-    assert 'verilog_defaults -add -I /' in inc_lns[0]
-    assert '/tests/files' in inc_lns[0]  # Expanded with / in beginning
-    assert 'verilog_defaults -add -I /' in inc_lns[1]
-    assert '/tests/files/gen' in inc_lns[1]  # Expanded with / in beginning, but last "/" is remuved
+    assert inc_lns[0].startswith('verilog_defaults -add -I /')
+    assert inc_lns[0].endswith('/tests/files')  # Expanded with / in beginning
+    assert inc_lns[1].startswith('verilog_defaults -add -I /')
+    assert inc_lns[1].endswith('/tests/files/gen')  # Expanded with / in beginning, but last "/" is remuved
 
     cmds = rc.yosys_commands().splitlines()
-    assert 'verilog_defaults -add -I /' in cmds[0]
-    assert '/tests/files' in cmds[0]  # Expanded with / in beginning
-    assert 'verilog_defaults -add -I /' in cmds[1]
-    assert '/tests/files/gen' in cmds[1]  # Expanded with / in beginning, but last "/" is remuved
-    assert 'read_verilog /' in cmds[2]  # File reading comes afterwards
-    assert '/tests/files/simpleAdder.v' in cmds[2]  # File reading comes afterwards
+    assert cmds[0].startswith('verilog_defaults -add -I /')
+    assert cmds[0].endswith('/tests/files')  # Expanded with / in beginning
+    assert cmds[1].startswith('verilog_defaults -add -I /')
+    assert cmds[1].endswith('/tests/files/gen')  # Expanded with / in beginning, but last "/" is remuved
+    assert cmds[2].startswith('read_verilog /')  # File reading comes afterwards
+    assert cmds[2].endswith('/tests/files/simpleAdder.v')  # File reading comes afterwards
 
 
 def test_output() -> None:
@@ -177,8 +177,8 @@ def test_yosys_modules() -> None:
     rc = ReadConfig(files=['tests/files/test_mem_no_rst.sv'], yosys_plugins=['ghdl', 'slang'])
     assert rc.yosys_plugins == ['ghdl', 'slang']
     assert rc.yosys_plugin_str == '-m ghdl -m slang'
-    assert 'read_slang ' in rc.read_pass
-    assert 'tests/files/test_mem_no_rst.sv' in rc.read_pass
+    assert rc.read_pass.startswith('read_slang /')
+    assert rc.read_pass.endswith('/tests/files/test_mem_no_rst.sv')
     rc.yosys_plugins.clear()
     assert rc.yosys_plugin_str == ''
     rc.yosys_plugins = None
@@ -405,9 +405,13 @@ write_verilog -sv {p4}
 
 
 def test_f_file() -> None:
+    cfg = ReadConfig(files=[Path('tests/files/hierarchicalAdder.f')], top='hierarchicalAdder')
+    assert cfg.read_pass.startswith('read_slang -F /')
+    assert cfg.read_pass.endswith('/tests/files/hierarchicalAdder.f --top hierarchicalAdder')
+
     cfg = ReadConfig(files=[Path('tests/files/hierarchicalAdder.f')])
-    assert 'read_slang -F /' in cfg.read_pass
-    assert '/tests/files/hierarchicalAdder.f' in cfg.read_pass
+    assert cfg.read_pass.startswith('read_slang -F /')
+    assert cfg.read_pass.endswith('/tests/files/hierarchicalAdder.f')
 
     c1 = read(cfg)
     assert c1.top_name == 'hierarchicalAdder'
