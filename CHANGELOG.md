@@ -3,9 +3,20 @@
 ## ADDED
 - Added support for include files when reading designs: `ReadConfig.includes` can be set to a list of include directories, which are loaded in Yosys via `verilog_defaults`
 - Added `read_yosys()` function (`from netlist_carpentry import read_yosys`), which can be used to generate a JSON netlist with a custom Yosys script; `read_yosys()` returns a `Circuit` from the given Yosys script
+- Added `ReadVerilog.plugin_available()` method to check if a certain Yosys plugin (e.g. GHDL, SLang) is availabe and loadable in the current Yosys executable
+- Added `ReadVerilog.command_available()` method to check if a certain Yosys command is availabe in the current Yosys executable (e.g. `read_slang`, which is part of standard Yosys since 0.67 -- the function thus returns False for older versions)
+- `ReadConfig` now supports `*.f` files, i.e. files containing paths to source files
+  - This applies to all paths of `ReadConfig.files` whose suffix is `.f`
+  - Internally, Yosys calls `read_slang -F <path to f file>`
+  - If a top module is given, `--top <top module>` is appended to the `read_slang` command
+  - **This requires either the SLang plugin or Yosys>=0.67**
+
+## CHANGED
+- if the Yosys command `read_slang` is available, it is now used by default for SystemVerilog files
 
 ## FIXED
 - Fixed missing docstrings
+- Fixed bug where Yosys cells with undefined parameters cannot be read in (`x` values instead of integers), causing Netlist Carpentry to crash
 
 
 # Older Versions
