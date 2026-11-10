@@ -260,3 +260,21 @@ opt; clean
             return False
         proc = sc.call([f'{self.yosys_executable} -p "plugin -i {plugin}"'], verbose=False)
         return proc.returncode == 0
+
+    def command_available(self, command: str) -> bool:
+        """Checks whether the given command is available for the selected Yosys executable.
+
+        Args:
+            command (str): The command name to check, e.g. `'read_verilog'` to check the read_verilog command,
+                or `'read_slang'` to check whether the read_slang command is available.
+
+        Returns:
+            bool: True if the command is available, False otherwise.
+
+        Raises:
+            YosysError: If the executable is invalid or crashes during the execution.
+        """
+        proc = sc.call([f'{self.yosys_executable} -p "help {command}"'], verbose=False)
+        if proc.returncode != 0:
+            raise YosysError(f'Executable {self.yosys_executable!r} crashed for command {command!r}: {proc.stderr.strip()}')
+        return f'No such command or cell type: {command}' not in proc.stdout

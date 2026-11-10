@@ -316,28 +316,47 @@ def test_shell_script_write_windows() -> None:
 @pytest.mark.skipif(os.environ.get('GITHUB_ACTIONS') == 'true', reason='Plugins not available on GitHub Actions.')
 def test_plugin_available() -> None:
     cfg = ReadConfig(files=[])
-    has_plugin = cfg.plugin_available('invalid-plugin')
-    assert has_plugin is False
+    available = cfg.plugin_available('invalid-plugin')
+    assert available is False
 
-    has_plugin = cfg.plugin_available('ghdl')
-    assert has_plugin is True
+    available = cfg.plugin_available('ghdl')
+    assert available is True
 
-    has_plugin = cfg.plugin_available('slang')
-    assert has_plugin is True
+    available = cfg.plugin_available('slang')
+    assert available is True
 
     CFG.yosys_executable = 'yowasp-yosys'
     warns = LOG.warns_quantity
-    has_plugin = cfg.plugin_available('ghdl')
-    assert has_plugin is False
+    available = cfg.plugin_available('ghdl')
+    assert available is False
     assert LOG.warns_quantity == warns + 1
-    has_plugin = cfg.plugin_available('slang')
-    assert has_plugin is False
+    available = cfg.plugin_available('slang')
+    assert available is False
     assert LOG.warns_quantity == warns + 2
 
     CFG.yosys_executable = 'invalid_yosys'
-    has_plugin = cfg.plugin_available('ghdl')
+    available = cfg.plugin_available('ghdl')
     CFG.yosys_executable = 'yosys'
-    assert has_plugin is False
+    assert available is False
+
+
+def test_command_available() -> None:
+    cfg = ReadConfig(files=[])
+    available = cfg.command_available('read_verilog')
+    assert available is True
+    available = cfg.command_available('some_invalid_command')
+    assert available is False
+
+    CFG.yosys_executable = 'yowasp-yosys'
+    available = cfg.command_available('read_verilog')
+    assert available is True
+    available = cfg.command_available('some_invalid_command')
+    assert available is False
+
+    CFG.yosys_executable = 'invalid_yosys'
+    with pytest.raises(YosysError, match="Executable 'invalid_yosys' crashed for command 'ghdl':"):
+        cfg.command_available('ghdl')
+    CFG.yosys_executable = 'yosys'
 
 
 def test_example() -> None:
