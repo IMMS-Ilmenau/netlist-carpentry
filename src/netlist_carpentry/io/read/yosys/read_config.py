@@ -5,7 +5,7 @@ from typing import List, Literal, Optional
 from pydantic import BaseModel
 
 import netlist_carpentry.scripts.script_caller as sc
-from netlist_carpentry import CFG, ON_WINDOWS
+from netlist_carpentry import CFG, LOG, ON_WINDOWS
 from netlist_carpentry.core.exceptions import YosysError
 
 ShareStrategy = Literal['off', 'aggressive', 'fast']
@@ -243,3 +243,20 @@ opt; clean
             with open(path, 'w') as f:
                 f.write(init + shell_cmd[-1])  # shell_cmd[-1] is the actual yosys call, including "set -e" or ErrorActionPreference
         return shell_cmd
+
+    def plugin_available(self, plugin: str) -> bool:
+        """Checks whether the given plugin is available for the selected Yosys executable.
+
+        Args:
+            plugin (str): The plugin name to check, e.g. `'ghdl'` to check the GHDL plugin,
+                or `'slang'` to check whether the SLang plugin is available.
+
+        Returns:
+            bool: True if the plugin is available and loadable, False otherwise
+                (e.g. plugin not found, executable not found, executable does not support plugins, ...).
+        """
+        if self.yosys_executable == 'yowasp-yosys':
+            LOG.warn(f"Plugin {plugin!r} not available: 'yowasp-yosys' does not support plugins!")
+            return False
+        proc = sc.call([f'{self.yosys_executable} -p "plugin -i {plugin}"'], verbose=False)
+        return proc.returncode == 0

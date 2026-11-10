@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from netlist_carpentry import CFG, ReadConfig
+from netlist_carpentry import CFG, LOG, ReadConfig
 from netlist_carpentry.core.exceptions import YosysError
 
 
@@ -311,6 +311,33 @@ def test_shell_script_write_windows() -> None:
     assert found_cmds[2] == 'yowasp-yosys  -p "'
     setattr(netlist_carpentry.io.read.yosys.read_config, 'ON_WINDOWS', tmp)
     setattr(netlist_carpentry.scripts.script_caller, 'ON_WINDOWS', tmp)
+
+
+@pytest.mark.skipif(os.environ.get('GITHUB_ACTIONS') == 'true', reason='Plugins not available on GitHub Actions.')
+def test_plugin_available() -> None:
+    cfg = ReadConfig(files=[])
+    has_plugin = cfg.plugin_available('invalid-plugin')
+    assert has_plugin is False
+
+    has_plugin = cfg.plugin_available('ghdl')
+    assert has_plugin is True
+
+    has_plugin = cfg.plugin_available('slang')
+    assert has_plugin is True
+
+    CFG.yosys_executable = 'yowasp-yosys'
+    warns = LOG.warns_quantity
+    has_plugin = cfg.plugin_available('ghdl')
+    assert has_plugin is False
+    assert LOG.warns_quantity == warns + 1
+    has_plugin = cfg.plugin_available('slang')
+    assert has_plugin is False
+    assert LOG.warns_quantity == warns + 2
+
+    CFG.yosys_executable = 'invalid_yosys'
+    has_plugin = cfg.plugin_available('ghdl')
+    CFG.yosys_executable = 'yosys'
+    assert has_plugin is False
 
 
 def test_example() -> None:
