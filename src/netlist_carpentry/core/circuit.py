@@ -35,6 +35,7 @@ from netlist_carpentry.core.netlist_elements.segment_base import _Segment
 from netlist_carpentry.core.netlist_elements.wire import Wire
 from netlist_carpentry.core.netlist_elements.wire_segment import WireSegment
 from netlist_carpentry.core.protocols.signals import LogicLevel
+from netlist_carpentry.core.types import IndexedSet
 from netlist_carpentry.scripts.equivalence_checking import run_eqy
 from netlist_carpentry.utils.custom_dict import CustomDict
 from netlist_carpentry.utils.log import LOG
@@ -67,7 +68,7 @@ class Circuit(BaseModel):
     _creator: str = ''
     """The name of the circuit's creator."""
 
-    _instances: DefaultDict[InstanceType, List[InstancePath]] = defaultdict(list)
+    _instances: DefaultDict[InstanceType, IndexedSet[InstancePath]] = defaultdict(IndexedSet)
 
     @property
     def modules(self) -> CustomDict[ModuleName, Module]:
@@ -112,7 +113,7 @@ class Circuit(BaseModel):
         self._creator = new_creator
 
     @property
-    def instances(self) -> DefaultDict[InstanceType, List[InstancePath]]:
+    def instances(self) -> DefaultDict[InstanceType, IndexedSet[InstancePath]]:
         """A dictionary containing the names of all modules (and primitive gates) as keys,
         and a list of paths to corresponding module instances throughout the circuit.
 
