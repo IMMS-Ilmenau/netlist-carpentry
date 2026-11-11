@@ -52,11 +52,6 @@ build-backend = "hatchling.build"
 [tool.hatch.build.targets.wheel]
 packages = ["src/netlist_carpentry"]
 
-[tool.pytest.ini_options]
-markers = [
-    "private: Private tests, excluded from normal pytest runs"
-]
-norecursedirs = ["d1037-design"]
 
 # uv
 [tool.uv]
