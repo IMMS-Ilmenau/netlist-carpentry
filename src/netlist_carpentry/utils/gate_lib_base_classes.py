@@ -227,7 +227,7 @@ class PrimitiveGate(Instance, BaseModel):
         from netlist_carpentry.io.write.py2v import P2VTransformer as P2V
 
         module: Module = next(iter(ps_dict.values())).parent.module
-        if any(ps.parent.module != module for ps in ps_dict.values()):
+        if any(ps.parent.module is not module for ps in ps_dict.values()):
             raise UnsupportedOperationError('Cannot transform Segments to verilog: Segments from the given dictionary belong to different modules!')
         wsegs: List[WireSegment] = []
         for ps in reversed(ps_dict.values()):
@@ -409,7 +409,8 @@ class UnaryGate(PrimitiveGate, BaseModel):
     @property
     def verilog(self) -> str:
         if any(self.ports['Y'][i].is_connected for i in self.ports['Y'].segments):
-            return self.verilog_template.format(out=self.verilog_net_map['Y'], in1=self._check_signal_signed(self.verilog_net_map['A']))
+            net_map = self.verilog_net_map
+            return self.verilog_template.format(out=net_map['Y'], in1=self._check_signal_signed(net_map['A']))
         return ''
 
     @property
@@ -545,8 +546,9 @@ class ReduceGate(_Out1BitMixin, UnaryGate):
     @property
     def verilog(self) -> str:
         # Check whether output is connected (i.e. self.p2ws2v(self.ports["Y"]) != "1'bx"), do not transform outgoing segments without connection
-        out = self.verilog_net_map['Y']
-        in1 = self.verilog_net_map['A']
+        net_map = self.verilog_net_map
+        out = net_map['Y']
+        in1 = net_map['A']
         return self.verilog_template.format(out=out, in1=in1) if out != "1'bx" else ''
 
     @property
@@ -660,8 +662,9 @@ class BinaryGate(PrimitiveGate, BaseModel):
     @property
     def verilog(self) -> str:
         if any(self.ports['Y'][i].is_connected for i in self.ports['Y'].segments):
-            out = self.verilog_net_map['Y']
-            in1, in2 = self._check_signal_signed(self.verilog_net_map['A'], self.verilog_net_map['B'])
+            net_map = self.verilog_net_map
+            out = net_map['Y']
+            in1, in2 = self._check_signal_signed(net_map['A'], net_map['B'])
             return self.verilog_template.format(out=out, in1=in1, in2=in2)
         return ''
 
@@ -833,8 +836,9 @@ class ArithmeticGate(BinaryGate, BaseModel):
 
     @property
     def verilog(self) -> str:
-        out = self.verilog_net_map['Y']
-        in1, in2 = self._check_signal_signed(self.verilog_net_map['A'], self.verilog_net_map['B'])
+        net_map = self.verilog_net_map
+        out = net_map['Y']
+        in1, in2 = self._check_signal_signed(net_map['A'], net_map['B'])
         return self.verilog_template.format(out=out, in1=in1, in2=in2)
 
     def update_parameters(self) -> None:
@@ -881,8 +885,9 @@ class BinaryNto1Gate(_Out1BitMixin, BinaryGate, BaseModel):
 
     @property
     def verilog(self) -> str:
-        out = self.verilog_net_map['Y']
-        in1, in2 = self._check_signal_signed(self.verilog_net_map['A'], self.verilog_net_map['B'])
+        net_map = self.verilog_net_map
+        out = net_map['Y']
+        in1, in2 = self._check_signal_signed(net_map['A'], net_map['B'])
         # Check whether output is connected, do not transform if output port is unconnected
         return self.verilog_template.format(out=out, in1=in1, in2=in2) if out != "1'bx" else ''
 
@@ -903,9 +908,7 @@ class BinaryNto1Gate(_Out1BitMixin, BinaryGate, BaseModel):
         Raises:
             UnsupportedOperationError: If the subclass does not implement vector-level logic.
         """
-        raise UnsupportedOperationError(
-            f'{self.__class__.__name__}.get_result_vector() is not implemented: This gate requires vector-level comparison logic.'
-        )
+        raise UnsupportedOperationError(f'{self.__class__.__name__}.get_result_vector() is not implemented: This gate requires vector-level comparison logic.')
 
 
 class NtoOneGate(SelectMixin, PrimitiveGate, BaseModel):
@@ -1229,8 +1232,9 @@ class StorageGate(PrimitiveGate, BaseModel):
         return {'Q': out, 'D': in1}
 
     def _storage_assigns(self, sig_value: str = '') -> str:
-        out = self.verilog_net_map['Q']
-        in1 = sig_value if sig_value != '' else self.verilog_net_map['D']
+        net_map = self.verilog_net_map
+        out = net_map['Q']
+        in1 = sig_value if sig_value != '' else net_map['D']
         return f'{out}\t<=\t{in1};' if out != "1'bx" else ''
 
     def _v_header(self, port: Port[Instance], polarity: Signal, idx: int = 0) -> str:

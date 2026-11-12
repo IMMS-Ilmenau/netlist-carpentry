@@ -1538,6 +1538,30 @@ def test_comparison_gate(simple_module: Module) -> None:
     assert not g.splittable
 
 
+def test_comparison_gate_builds_verilog_net_map_once(monkeypatch, simple_module: Module) -> None:
+    from netlist_carpentry.utils.gate_lib import LessThan
+
+    g = LessThan(name='lt_inst', parameters={'A_WIDTH': 2}, module=simple_module)
+    g.modify_connection('A', WireSegmentPath(raw='a.wireA1.0'), index=0)
+    g.tie_port('A', index=1, sig_value='1')
+    g.modify_connection('B', WireSegmentPath(raw='a.wireB.0'), index=0)
+    g.modify_connection('B', WireSegmentPath(raw='a.wireB.1'), index=1)
+    g.modify_connection('Y', WireSegmentPath(raw='a.wire.0'), index=0)
+
+    original_net_map = BinaryNto1Gate.verilog_net_map.fget
+    net_map_calls = 0
+
+    def count_net_map_calls(gate: BinaryNto1Gate) -> Dict[str, str]:
+        nonlocal net_map_calls
+        net_map_calls += 1
+        return original_net_map(gate)
+
+    monkeypatch.setattr(BinaryNto1Gate, 'verilog_net_map', property(count_net_map_calls))
+
+    assert g.verilog == "assign\twire[0] = {1'b1, wireA1[0]} < wireB[1:0];"
+    assert net_map_calls == 1
+
+
 def _test_signal_conf2_arith(gate: BinaryGate, sins1: Dict[int, Signal], sins2: Dict[int, Signal], sout: Signal) -> None:
     for i, s in sins1.items():
         if not gate.input_ports[0][i].is_tied:
