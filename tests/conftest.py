@@ -44,6 +44,16 @@ def pytest_collection_modifyitems(config: pytest.Config, items: List[pytest.Item
             if 'tests/integration' in str(item.path).replace('\\', '/'):
                 item.add_marker(skip_marker)
 
+    d1037 = not all('d1037' in arg for arg in args)
+
+    # If they weren't explicitly requested, mark them as 'skipped'
+    if d1037:
+        skip_marker = pytest.mark.skip(reason="Integration test (Skipped during 'Run All')")
+        for item in items:
+            # item.path gives the absolute path to the test file
+            if 'd1037' in str(item.path).replace('\\', '/'):
+                item.add_marker(skip_marker)
+
 
 nc_dir = Path(os.path.dirname(os.path.abspath(__file__))).parent
 collect_ignore = [
