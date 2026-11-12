@@ -149,30 +149,36 @@ class WireSegment(_Segment, BaseModel):
         """
         return False
 
-    def add_port_segment(self, port_segment: PortSegment) -> PortSegment:
+    def add_port_segment(self, port_segment: PortSegment, *, check_duplicates: bool = True) -> PortSegment:
         """
         Adds a port segment to the set of ports connected to this wire segment.
 
         Args:
             port_segment (PortSegment): The port segment to add.
+            check_duplicates (bool, optional): Whether to check if the PortSegment is already present.
+                If `check_duplicates=False`, the check is omitted, and multiple equal port segments may be stored,
+                so use this parameter with caution! Defaults to `True`.
 
         Returns:
             PortSegment: The PortSegment object that was added to this wire segment.
         """
         port_segment.set_ws_path(self.path)
-        return self.port_segments.add(port_segment, locked=self.locked)
+        return self.port_segments.add(port_segment, locked=self.locked, allow_duplicates=not check_duplicates)
 
-    def add_port_segments(self, port_segments: Iterable[PortSegment]) -> List[PortSegment]:
+    def add_port_segments(self, port_segments: Iterable[PortSegment], *, check_duplicates: bool = True) -> List[PortSegment]:
         """
         Adds multiple ports to the set of ports connected to this wire segment.
 
         Args:
             port_segments: An iterable of PortSegment objects to add.
+            check_duplicates (bool, optional): Whether to check for each PortSegment if it is already present.
+                If `check_duplicates=False`, the check is omitted, and multiple equal port segments may be stored,
+                so use this parameter with caution! Defaults to `True`.
 
         Returns:
             List[PortSegment] A list with all port segments that were added.
         """
-        return [self.add_port_segment(p) for p in port_segments]
+        return [self.add_port_segment(p, check_duplicates=check_duplicates) for p in port_segments]
 
     def remove_port_segment(self, port_segment: PortSegment) -> None:
         """

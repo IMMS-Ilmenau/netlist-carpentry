@@ -223,7 +223,7 @@ class CellData(NetlistContent):
                     w_path = net_number_map[int(b_int)]
                     inst.connect(pname, w_path, index=i)
                     w_seg = module.get_from_path(w_path)
-                    w_seg.add_port_segment(p[i])
+                    w_seg.add_port_segment(p[i], check_duplicates=False)
                 elif b in CONST_MAP_YOSYS2OBJ.keys() and isinstance(b, str):
                     inst.connect(pname, CONST_MAP_YOSYS2OBJ[b].path, index=i)
                 else:
