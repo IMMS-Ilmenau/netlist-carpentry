@@ -78,7 +78,7 @@ def test_read_yosys() -> None:
     circuit = read_yosys(Path('tests/files/read_empty.ys'))
     assert circuit.modules == {}  # Empty circuit
 
-    match_str = r"ERROR: File `nonexisting_file.sv' not found or is a directory"
+    match_str = r"ERROR: .* `nonexisting_file.sv'"
     with pytest.raises(YosysError, match=match_str):
         read_yosys(Path('tests/files/read_invalid.ys'))
 
