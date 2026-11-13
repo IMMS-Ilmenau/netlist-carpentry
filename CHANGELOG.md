@@ -1,4 +1,4 @@
-# Changelog 0.6.2
+# Changelog 0.6.2 (2026-11-13)
 
 ## ADDED
 - Added support for include files when reading designs: `ReadConfig.includes` can be set to a list of include directories, which are loaded in Yosys via `verilog_defaults`
@@ -10,13 +10,18 @@
   - Internally, Yosys calls `read_slang -F <path to f file>`
   - If a top module is given, `--top <top module>` is appended to the `read_slang` command
   - **This requires either the SLang plugin or Yosys>=0.67**
+- Added `netlist_carpentry.core.types.IndexedSet` as an indexable alternative to `OrderedSet`, coupling list and set properties, allowing O(1) lookups and preventing double entries
+- `ElementPath` and subclasses (e.g. `InstancePath`, `PortSegmentPath`) can now be imported from `netlist_carpentry.core`
 
 ## CHANGED
-- if the Yosys command `read_slang` is available, it is now used by default for SystemVerilog files
+- if the Yosys command `read_slang` is available, it is now used by default for SystemVerilog files, instead of `read_verilog -sv`
 
 ## FIXED
 - Fixed missing docstrings
 - Fixed bug where Yosys cells with undefined parameters cannot be read in (`x` values instead of integers), causing Netlist Carpentry to crash
+- Fixed performance issues when reading large circuits by simplifying several validation mechanisms
+- Fixed performance issues when writing large circuits by caching intermediate results and simplifying comparisons
+- Fixed `Circuit.get_from_path()` for pure `ElementPath` objects (i.e. no subtype, such as `PortSegmentPath` or `InstancePath`, plain `ElementPath` with no specified type) - now tries to resolve to a matching type via the same heuristics from `Circuit.get_path_from_str()`
 
 
 # Older Versions
