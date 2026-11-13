@@ -14,6 +14,7 @@ from netlist_carpentry.core.exceptions import (
     YosysError,
 )
 from netlist_carpentry.core.netlist_elements.element_path import (
+    ElementPath,
     InstancePath,
     ModulePath,
     PortPath,
@@ -353,6 +354,22 @@ def test_get_from_path(connected_circuit: Circuit) -> None:
     assert inst == connected_circuit['test_module1'].instances['and_inst'].ports['A']
 
     path_inst = PortSegmentPath(raw='wrapper.I_cm.and_inst.A.0')
+    inst = connected_circuit.get_from_path(path_inst)
+    assert inst == connected_circuit['test_module1'].instances['and_inst'].ports['A'][0]
+
+    path_inst = WirePath(raw='wrapper.in1')
+    inst = connected_circuit.get_from_path(path_inst)
+    assert inst == connected_circuit['wrapper'].wires['in1']
+
+    path_inst = ElementPath(raw='wrapper.in1')
+    inst = connected_circuit.get_from_path(path_inst)
+    assert inst == connected_circuit['wrapper'].ports['in1']
+
+    path_inst = ElementPath(raw='wrapper.I_cm')
+    inst = connected_circuit.get_from_path(path_inst)
+    assert inst == connected_circuit['wrapper'].instances['I_cm']
+
+    path_inst = ElementPath(raw='wrapper.I_cm.and_inst.A.0')
     inst = connected_circuit.get_from_path(path_inst)
     assert inst == connected_circuit['test_module1'].instances['and_inst'].ports['A'][0]
 

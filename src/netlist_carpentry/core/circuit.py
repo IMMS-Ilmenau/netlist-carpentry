@@ -507,7 +507,6 @@ class Circuit(BaseModel):
         # Otherwise try to find path target in the module at the current hierarchy layer
         if not path:
             raise PathResolutionError(f'The provided path is empty: {path}')
-        mapping = path.type_mapping
         path_mapping = {
             EType.UNSPECIFIED: ElementPath,
             EType.MODULE: ModulePath,
@@ -517,6 +516,9 @@ class Circuit(BaseModel):
             EType.WIRE: WirePath,
             EType.WIRE_SEGMENT: WireSegmentPath,
         }
+        if path.type is EType.UNSPECIFIED:
+            path = self.get_path_from_str(path.raw)
+        mapping = path.type_mapping
         if isinstance(path, ModulePath):
             if len(path) != 1:
                 raise PathResolutionError(f'Cannot resolve ModulePath {path.raw}: Module paths may only contain a single element!')
