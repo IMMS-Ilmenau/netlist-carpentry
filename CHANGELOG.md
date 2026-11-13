@@ -14,7 +14,7 @@
 - `ElementPath` and subclasses (e.g. `InstancePath`, `PortSegmentPath`) can now be imported from `netlist_carpentry.core`
 
 ## CHANGED
-- if the Yosys command `read_slang` is available, it is now used by default for SystemVerilog files, instead of `read_verilog -sv`
+- If the Yosys command `read_slang` is available, it is now used by default for SystemVerilog files, instead of `read_verilog -sv`
 
 ## FIXED
 - Fixed missing docstrings
