@@ -3,15 +3,17 @@
 from __future__ import annotations
 
 import warnings
+from dataclasses import dataclass
 from typing import List, Optional, Union, overload
 
-from pydantic import BaseModel, NonNegativeInt
+from pydantic import NonNegativeInt
 from typing_extensions import Self
 
 from netlist_carpentry.core.enums.element_type import EType
 
 
-class ElementPath(BaseModel):
+@dataclass
+class ElementPath:
     """
     Represents a path to a specific element in a netlist.
 

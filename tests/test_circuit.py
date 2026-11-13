@@ -1,5 +1,6 @@
 import json
 import os
+from copy import copy
 from pathlib import Path
 
 import pytest
@@ -503,7 +504,7 @@ def test_update_instance(connected_circuit: Circuit) -> None:
     assert 'new_and' in connected_circuit.instances
     assert connected_circuit.instances['new_and'] == [inst.path]
 
-    and_inst2_path = inst.path.model_copy().replace('and_inst', 'and_inst2')
+    and_inst2_path = copy(inst.path).replace('and_inst', 'and_inst2')
     connected_circuit.instances['new_and'].append(and_inst2_path)
     inst.instance_type = 'new_and2'
     assert connected_circuit.instances['new_and'] == [inst.path, and_inst2_path]
