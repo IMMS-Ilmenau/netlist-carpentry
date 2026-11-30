@@ -6,7 +6,7 @@ import warnings
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from time import time
-from typing import Dict, List, Optional, Union, overload
+from typing import Dict, List, Optional, Sequence, Union, overload
 
 import netlist_carpentry.scripts.script_caller as sc
 from netlist_carpentry import CFG, LOG, Circuit
@@ -84,7 +84,7 @@ def read_via_cfg(cfg: ReadConfig, circuit_name: Optional[str] = None, verbose: b
 
 
 def read(
-    cfg_or_files: Union[ReadConfig, str, Path, List[Union[str, Path]]],
+    cfg_or_files: Union[ReadConfig, str, Path, Sequence[Union[str, Path]]],
     top: Optional[str] = None,
     circuit_name: Optional[str] = None,
     verbose: bool = False,
@@ -102,7 +102,7 @@ def read(
     The Circuit represented by the provided Verilog file is returned as a result.
 
     Args:
-        cfg_or_files (Union[ReadConfig, str, Path, List[Union[str, Path]]], optional): The ReadConfig object containing
+        cfg_or_files (Union[ReadConfig, str, Path, Sequence[Union[str, Path]]], optional): The ReadConfig object containing
             data and settings required to read the circuit. Alternatively, a path to an RTL file (or a list of paths)
             can be provided, from which the circuit will then be built.
         top (str, optional): The name of the top-level module in the Verilog file. If not provided, no top module
@@ -176,14 +176,14 @@ def read_yosys(yosys_script: Union[str, Path], yosys_executable: str = 'yosys', 
 
 @overload
 def generate_json(
-    cfg_or_files: List[Path], yosys_script_path: Optional[Path] = None, verbose: bool = False, overwrite: bool = False
+    cfg_or_files: Sequence[Path], yosys_script_path: Optional[Path] = None, verbose: bool = False, overwrite: bool = False
 ) -> subprocess.CompletedProcess[str]: ...
 @overload
 def generate_json(
     cfg_or_files: ReadConfig, yosys_script_path: Optional[Path] = None, verbose: bool = False, overwrite: bool = False
 ) -> subprocess.CompletedProcess[str]: ...
 def generate_json(
-    cfg_or_files: Union[ReadConfig, List[Path]], yosys_script_path: Optional[Path] = None, verbose: bool = False, overwrite: bool = False
+    cfg_or_files: Union[ReadConfig, Sequence[Path]], yosys_script_path: Optional[Path] = None, verbose: bool = False, overwrite: bool = False
 ) -> subprocess.CompletedProcess[str]:
     """Generates a JSON netlist from the given ReadConfig or list of RTL files using Yosys.
 
@@ -192,7 +192,7 @@ def generate_json(
     The shell script is only written to a file if `yosys_script_path` is given.
 
     Args:
-        cfg_or_files (Union[ReadConfig, List[Path]]): The ReadConfig object containing the data and settings
+        cfg_or_files (Union[ReadConfig, Sequence[Path]]): The ReadConfig object containing the data and settings
             required to generate the netlist, or a list of paths to RTL files from which a default config is built.
         yosys_script_path (Optional[Path], optional): The path where to save the generated shell script.
             If None, the script is not written to a file. Defaults to None.
@@ -206,7 +206,7 @@ def generate_json(
         YosysError: If any form of error arises during the generation process. Prints the encountered error.
         FileExistsError: If a file already exists at the JSON netlist path and `overwrite` is False.
     """
-    if isinstance(cfg_or_files, list):
+    if isinstance(cfg_or_files, Sequence):
         if not cfg_or_files:
             raise YosysError('Cannot create JSON netlist: The given file list is empty!')
         cfg_or_files = ReadConfig(files=cfg_or_files)

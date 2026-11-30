@@ -1,6 +1,6 @@
 import os
 from pathlib import Path
-from typing import List, Literal, Optional
+from typing import List, Literal, Optional, Sequence
 
 from pydantic import BaseModel
 
@@ -12,8 +12,8 @@ ShareStrategy = Literal['off', 'aggressive', 'fast']
 
 
 class ReadConfig(BaseModel):
-    files: List[Path]
-    """A list of paths for readable design files, which Yosys should read.
+    files: Sequence[Path]
+    """A sequence of paths for readable design files, which Yosys should read.
 
     May contain Verilog, SystemVerilog, JSON and VHDL (if GHDL is installed and loaded) or f-files.
     May also contain paths to directories.
