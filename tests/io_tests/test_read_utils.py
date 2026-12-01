@@ -18,7 +18,7 @@ def test_static_read_json() -> None:
     assert len(circuit.modules) == 1
     assert 'simpleAdder' in circuit.modules
     adder = circuit['simpleAdder']
-    assert len(adder.metadata['yosys']) == 3
+    assert len(adder.metadata['yosys']) == 4
     assert len(adder.ports) == 5
     assert len(adder.instances) == 2
     assert len(adder.wires) == 6
@@ -34,7 +34,7 @@ def test_read_via_cfg() -> None:
     assert len(circuit.modules) == 1
     assert 'simpleAdder' in circuit.modules
     adder = circuit['simpleAdder']
-    assert len(adder.metadata['yosys']) == 3
+    assert len(adder.metadata['yosys']) == 4
     assert len(adder.ports) == 5
     assert len(adder.instances) == 2
     assert len(adder.wires) == 6
@@ -90,7 +90,7 @@ def test_static_read_verilog() -> None:
     assert len(circuit.modules) == 1
     assert 'simpleAdder' in circuit.modules
     adder = circuit['simpleAdder']
-    assert len(adder.metadata['yosys']) == 3
+    assert len(adder.metadata['yosys']) == 4
     assert len(adder.ports) == 5
     assert len(adder.instances) == 2
     assert len(adder.wires) == 6

@@ -5,7 +5,7 @@ import re
 import warnings
 from typing import Callable, Dict, List, Literal, Optional, Set, Tuple, Union
 
-from pydantic import BaseModel, PositiveInt
+from pydantic import BaseModel, PositiveInt, PrivateAttr
 
 from netlist_carpentry import CFG, CONST_MAP_YOSYS2OBJ, LOG, Direction, Instance, Module, NetlistElement, Port, Signal, Wire
 from netlist_carpentry.core.enums.signal import T_SIGNAL_STATES
@@ -24,11 +24,35 @@ class NetlistContent(BaseModel):
 
     attributes: Optional[Dict[str, str]] = None
 
+    # The original (possibly escaped) name from the JSON netlist, captured during clean().
+    # Kept as a private attribute so it does not participate in model equality or length.
+    _original_name: Optional[str] = PrivateAttr(default=None)
+
+    @property
+    def original_name(self) -> Optional[str]:
+        return self._original_name
+
+    @original_name.setter
+    def original_name(self, value: Optional[str]) -> None:
+        self._original_name = value
+
     def __contains__(self, item: str) -> bool:
         return item in self.model_fields_set
 
     def __len__(self) -> int:
         return len(self.model_fields_set)
+
+    def __eq__(self, other: object) -> bool:
+        # Compare only the model fields, excluding private attributes such as
+        # `_original_name` and `_original_port_names`, which are transient
+        # bookkeeping captured during `clean()` and are not part of the netlist data.
+        if not isinstance(other, NetlistContent):
+            return NotImplemented
+        return (
+            self.__class__ == other.__class__
+            and self.__dict__ == other.__dict__  # type: ignore[misc]  # I hate MYPY
+            and self.__pydantic_fields_set__ == other.__pydantic_fields_set__
+        )
 
     def clean(self) -> None:
         """Cleans the input data by replacing all special characters in identifiers with `CFG.id_internal`."""
@@ -60,17 +84,33 @@ class NetlistContent(BaseModel):
             return int(val, 2)
         return val
 
+    @staticmethod
+    def _escape_name(name: str) -> str:
+        """Returns the escaped Verilog form of the given name.
+
+        If the name contains any character that is not a letter, digit, or underscore,
+        it is prefixed with a backslash, which is the Verilog escape sequence for identifiers.
+        """
+        if re.search(r'[^A-Za-z0-9_]', name):
+            return f'\\{name}'
+        return name
+
     def build_metadata(self, obj: NetlistElement) -> None:
         """Builds the metadata from the attributes dictionary and applies it to the given object.
 
         `obj.metadata.yosys[attribute_name]` can be used to refer to any attribute from the JSON netlist
-        that was introduced by Yosys.
+        that was introduced by Yosys. Additionally, the original (possibly escaped) name of the object
+        is stored under `obj.metadata.yosys['original_name']`.
 
         Args:
             obj (NetlistElement): The object onto which the metadata from the attributes dictionary is applied.
         """
+        if self.original_name is None and not self.attributes:
+            return
+        obj.metadata.add_category('yosys')
+        if self.original_name is not None:
+            obj.metadata.yosys['original_name'] = self._escape_name(self.original_name)
         if self.attributes:
-            obj.metadata.add_category('yosys')
             for attr_name, attr_val in self.attributes.items():
                 obj.metadata.yosys[attr_name] = self._try_get_int(attr_val)
 
@@ -131,7 +171,11 @@ class CellData(NetlistContent):
     connections: Optional[Dict[str, List[BitAlias]]] = None
     _type_replacement_map = {'§_BUF_': '§buf'}
 
+    _original_port_names: Dict[str, str] = PrivateAttr(default_factory=dict)
+
     def clean(self) -> None:
+        self._original_port_names = {k: k for k in (self.port_directions or {})}
+        self._original_port_names.update({k: k for k in (self.connections or {})})
         if self.type:
             self.type = self._clean_str(self.type)
         if self.attributes:
@@ -213,9 +257,16 @@ class CellData(NetlistContent):
         return Instance(name=inst_name, instance_type=type_str, module=module)
 
     def _build_instance_ports(self, net_number_map: Dict[PositiveInt, WireSegmentPath], module: Module, inst: Instance) -> None:
+        # The `ports` property may rename some ports (e.g. ARST -> RST), so map the
+        # (possibly renamed) port name back to its original name for the metadata lookup.
+        reverse_rename = {new: old for old, new in self._new_port_names.items()}
         for pname, ptuple in self.ports.items():
             direction, bits = ptuple
             p = inst.ports[pname] if pname in inst.ports else Port(name=pname, direction=direction, module_or_instance=inst)
+            orig_key = reverse_rename.get(pname, pname)
+            if orig_key in self._original_port_names:
+                p.metadata.add_category('yosys')
+                p.metadata.yosys['original_name'] = self._escape_name(self._original_port_names[orig_key])
             p.segments.clear()  # Clear any existing segments, as we are rebuilding them from the Yosys data
             for i, b in enumerate(bits):
                 b_int = self._try_get_int(b)
@@ -348,14 +399,17 @@ class YosysModule(NetlistContent):
                 self.attributes[self._clean_str(k)] = self._clean_str(self.attributes.pop(k))
         if self.ports:
             for k, p in list(self.ports.items()):
+                p.original_name = k
                 self.ports[self._clean_str(k)] = self.ports.pop(k)
                 p.clean()
         if self.cells:
             for k, c in list(self.cells.items()):
+                c.original_name = k
                 self.cells[self._clean_str(k)] = self.cells.pop(k)
                 c.clean()
         if self.netnames:
             for k, n in list(self.netnames.items()):
+                n.original_name = k
                 self.netnames[self._clean_str(k)] = self.netnames.pop(k)
                 n.clean()
         return super().clean()
@@ -395,6 +449,7 @@ class YosysData(NetlistContent):
             self.creator = self._clean_str(self.creator)
         if self.modules:
             for k, v in list(self.modules.items()):
+                v.original_name = k
                 self.modules[self._clean_str(k)] = self.modules.pop(k)
                 v.clean()
         return super().clean()

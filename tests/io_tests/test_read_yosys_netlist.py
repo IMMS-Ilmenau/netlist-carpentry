@@ -98,17 +98,40 @@ def test_preprocess_dict(simple_reader: YNR) -> None:
     assert target_dict == found_dict
 
 
-@pytest.mark.skip  # Works locally but not in CI since Yosys version changed
 def test_preprocess_dict_escaped_identifiers(escaped_identifier_reader: YNR) -> None:
     found_dict = escaped_identifier_reader.read().modules
     assert 'subModule§1§' in found_dict
     assert 'weirdName§§' in found_dict
-    assert '§0input§§' in found_dict['weirdName§§'].ports
+    assert '0input§§' in found_dict['weirdName§§'].ports
     assert '§out§put' in found_dict['weirdName§§'].ports
     assert 'In§tance§§§§§' in found_dict['weirdName§§'].cells
-    assert '§0input§§' in found_dict['weirdName§§'].netnames
+    assert '0input§§' in found_dict['weirdName§§'].netnames
     assert '§out§put' in found_dict['weirdName§§'].netnames
     assert 'someWire§§' in found_dict['weirdName§§'].netnames
+
+    assert 'A' in found_dict['subModule§1§'].ports
+    assert 'Y§§' in found_dict['subModule§1§'].ports
+    assert 'A' in found_dict['subModule§1§'].netnames
+    assert 'Y§§' in found_dict['subModule§1§'].netnames
+
+
+def test_escaped_identifiers_in_metadata(escaped_identifier_reader: YNR) -> None:
+    circuit = escaped_identifier_reader.transform_to_circuit()
+    assert 'subModule§1§' in circuit
+    subModule = circuit['subModule§1§']
+    assert subModule.metadata.has_category('yosys')
+    assert 'original_name' in subModule.metadata.yosys
+    assert subModule.metadata.yosys['original_name'] == r'\subModule[1]'
+    assert 'weirdName§§' in circuit
+    weirdModule = circuit['weirdName§§']
+    assert 'original_name' in weirdModule.metadata.yosys
+    assert weirdModule.metadata.yosys['original_name'] == r'\weirdName--'
+    assert weirdModule.ports['0input§§'].metadata.yosys['original_name'] == r'\0input[]'
+    assert weirdModule.ports['§out§put'].metadata.yosys['original_name'] == r'\:out:put'
+    assert weirdModule.instances['In§tance§§§§§'].metadata.yosys['original_name'] == r'\In$tance,.-+#'
+    assert weirdModule.wires['0input§§'].metadata.yosys['original_name'] == r'\0input[]'
+    assert weirdModule.wires['§out§put'].metadata.yosys['original_name'] == r'\:out:put'
+    assert weirdModule.wires['someWire§§'].metadata.yosys['original_name'] == r'\someWire??'
 
 
 def test_simplify_module_name(simple_reader: YNR) -> None:
@@ -143,7 +166,7 @@ def test_adder_netlist_transform_to_circuit(simple_reader: YNR) -> None:
     assert len(circuit.modules) == 1
     assert 'simpleAdder' in circuit.modules
     adder = circuit['simpleAdder']
-    assert len(adder.metadata.yosys) == 3
+    assert len(adder.metadata.yosys) == 4
     assert len(adder.ports) == 5
     assert len(adder.instances) == 2
     assert len(adder.wires) == 6
@@ -160,7 +183,7 @@ def test_adder_netlist_transform_to_circuit(simple_reader: YNR) -> None:
     assert add.parameters.B_WIDTH == 8
     assert add.parameters.Y_WIDTH == 9
 
-    assert len(add.metadata.yosys) == 1
+    assert len(add.metadata.yosys) == 2
 
     assert len(add.ports) == 3
     assert add.ports['A'].width == 8
@@ -179,7 +202,7 @@ def test_adder_netlist_transform_to_circuit(simple_reader: YNR) -> None:
     assert dff.parameters.CLK_POLARITY == Signal.HIGH
     assert dff.parameters.WIDTH == 9
 
-    assert len(dff.metadata.yosys) == 1
+    assert len(dff.metadata.yosys) == 2
 
     assert len(dff.ports) == 4
     assert dff.ports['D'].width == 9
@@ -193,6 +216,16 @@ def test_adder_netlist_transform_to_circuit(simple_reader: YNR) -> None:
 
     assert add.ports['Y'][0].ws_path == dff.ports['D'][0].ws_path
     assert dff.ports['D'][0].ws.parent.name in adder.wires
+
+    assert 'original_name' in adder.metadata.yosys
+    for port in adder.ports.values():
+        assert 'original_name' in port.metadata.yosys
+    for wire in adder.wires.values():
+        assert 'original_name' in wire.metadata.yosys
+    for inst in adder.instances.values():
+        assert 'original_name' in inst.metadata.yosys
+        for port in inst.ports.values():
+            assert 'original_name' in port.metadata.yosys
 
 
 def test_adder_netlist_transform_to_circuit_name(simple_reader: YNR) -> None:
