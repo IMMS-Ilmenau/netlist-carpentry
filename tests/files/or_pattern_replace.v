@@ -6,6 +6,7 @@
 -- ---------------------------------------------------------------------
 -- Title: Pattern For OR Chain Replacement
 -- ---------------------------------------------------------------------
+-- Author: Manuel Jirsak
 -- Associated Filename: or_pattern_replace.v
 -- Description:
 --   This module implements a circuit that performs an OR operation

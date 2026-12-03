@@ -6,6 +6,7 @@
 -- ---------------------------------------------------------------------
 -- Title: Pattern To find OR Chains
 -- ---------------------------------------------------------------------
+-- Author: Manuel Jirsak
 -- Associated Filename: or_pattern_find.v
 -- Description:
 --   This module implements a circuit that performs an OR operation

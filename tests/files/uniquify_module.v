@@ -1,3 +1,20 @@
+/* =====================================================================
+-- Copyright 2026
+-- IMMS GmbH
+-- All rights reserved
+--
+-- ---------------------------------------------------------------------
+-- Title: Uniquifying module instances
+-- ---------------------------------------------------------------------
+-- Author: Manuel Jirsak
+-- Associated Filename: uniquify_module.v
+-- Description:
+--   This file contains a small design with a module that instantiates
+--   a submodule several times. This file is used to test the uniquify
+--   feature of Netlist Carpentry.
+-- =====================================================================
+*/
+
 module uniquify_module (
     input wire [3:0] A,
     input wire [3:0] B,

@@ -6,6 +6,7 @@
 -- ---------------------------------------------------------------------
 -- Title: Wrapper for Simple Adder
 -- ---------------------------------------------------------------------
+-- Author: Manuel Jirsak
 -- Associated Filename: adderWrapper.v
 -- Description:
 --   This module instantiates the simple adder and reduces its output to

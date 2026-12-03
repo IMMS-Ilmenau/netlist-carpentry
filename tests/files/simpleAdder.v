@@ -6,6 +6,7 @@
 -- ---------------------------------------------------------------------
 -- Title: Simple Adder
 -- ---------------------------------------------------------------------
+-- Author: Manuel Jirsak
 -- Associated Filename: simpleAdder.v
 -- Description:
 --   This module implements a simple 8-bit adder.

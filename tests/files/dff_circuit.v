@@ -1,3 +1,17 @@
+/* =====================================================================
+-- Copyright 2026
+-- IMMS GmbH
+-- All rights reserved
+--
+-- ---------------------------------------------------------------------
+-- Title: DFFs with different parameter sets
+-- ---------------------------------------------------------------------
+-- Author: Manuel Jirsak
+-- Associated Filename: dff_circuit.v
+-- Description: Several nested modules with DFF-like constructs.
+-- =====================================================================
+*/
+
 module Top (
     input CLK,
     input RSTN,

@@ -1,3 +1,17 @@
+/* =====================================================================
+-- Copyright 2026
+-- IMMS GmbH
+-- All rights reserved
+--
+-- ---------------------------------------------------------------------
+-- Title: Test Memory
+-- ---------------------------------------------------------------------
+-- Author: Manuel Jirsak
+-- Associated Filename: test_mem.v
+-- Description: Simple memory implementation for testing purposes
+-- =====================================================================
+*/
+
 module test_mem #(
     parameter DATA_WIDTH = 8,
     parameter ADDR_WIDTH = 4

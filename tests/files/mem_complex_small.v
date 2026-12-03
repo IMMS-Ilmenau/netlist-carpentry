@@ -1,3 +1,20 @@
+/* =====================================================================
+-- Copyright 2026
+-- IMMS GmbH
+-- All rights reserved
+--
+-- ---------------------------------------------------------------------
+-- Title: Example Memory (small size)
+-- ---------------------------------------------------------------------
+-- Author: Manuel Jirsak
+-- Associated Filename: mem_complex_small.v
+-- Description:
+--   A small memory implementation aiming to cover as many use cases as
+--   possible, to test the BRAM class. This example memory only spans a
+--   few bit for test purposes.
+-- =====================================================================
+*/
+
 module mem_complex_small (
     // Write Port 0: Synchronous, Positive edge, Chunk-enabled (2-bit mask, 2 bits per chunk)
     input wire clk,

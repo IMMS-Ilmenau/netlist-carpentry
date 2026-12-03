@@ -1,3 +1,19 @@
+/* =====================================================================
+-- Copyright 2026
+-- IMMS GmbH
+-- All rights reserved
+--
+-- ---------------------------------------------------------------------
+-- Title: Example Memory
+-- ---------------------------------------------------------------------
+-- Author: Manuel Jirsak
+-- Associated Filename: mem_complex.v
+-- Description:
+--   A small memory implementation aiming to cover as many use cases as
+--   possible, to test the BRAM class.
+-- =====================================================================
+*/
+
 module mem_complex (
     // Write Port 0: Synchronous, Positive edge, Byte-enabled (2-bit mask)
     input wire clk_w0,

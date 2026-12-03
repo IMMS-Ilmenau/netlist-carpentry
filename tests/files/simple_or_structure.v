@@ -6,6 +6,7 @@
 -- ---------------------------------------------------------------------
 -- Title: Simple Or Chain
 -- ---------------------------------------------------------------------
+-- Author: Manuel Jirsak
 -- Associated Filename: simple_or_structure.v
 -- Description:
 --   This module implements a chain of logical OR operations 8 1-bit

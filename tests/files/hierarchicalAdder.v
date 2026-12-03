@@ -1,3 +1,19 @@
+/* =====================================================================
+-- Copyright 2026
+-- IMMS GmbH
+-- All rights reserved
+--
+-- ---------------------------------------------------------------------
+-- Title: Instantiation of the simpleAdder module
+-- ---------------------------------------------------------------------
+-- Author: Manuel Jirsak
+-- Associated Filename: hierarchicalAdder.v
+-- Description:
+--   This module instantiates the simpleAdder module in another module
+--   hierarchicalAdder to emulate a hierarchical design for test cases.
+-- =====================================================================
+*/
+
 module hierarchicalAdder #(parameter WIDTH = 8) (
     input wire clk,             //  The clock signal for the module.
     input wire rst,             //  The reset signal for the module.The reset signal for the module. When high, the output will be set to zero.

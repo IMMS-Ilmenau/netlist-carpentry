@@ -1,3 +1,17 @@
+/* =====================================================================
+-- Copyright 2026
+-- IMMS GmbH
+-- All rights reserved
+--
+-- ---------------------------------------------------------------------
+-- Title: Chaining Test File
+-- ---------------------------------------------------------------------
+-- Author: Manuel Jirsak
+-- Associated Filename: chains_orig.v
+-- Description: Simple OR-chain structure.
+-- =====================================================================
+*/
+
 module chains_orig (
     input A,
     input B,

@@ -1,3 +1,19 @@
+/* =====================================================================
+-- Copyright 2026
+-- IMMS GmbH
+-- All rights reserved
+--
+-- ---------------------------------------------------------------------
+-- Title: Test file for diffent DFF types introduced by Yosys
+-- ---------------------------------------------------------------------
+-- Author: Manuel Jirsak
+-- Associated Filename: dff_types.v
+-- Description:
+--   A bunch of different @always blocks, which Yosys synthesizes into
+--   several different DFF types.
+-- =====================================================================
+*/
+
 module dff_types (
     input CLK,
     input RST,

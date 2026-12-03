@@ -1,3 +1,19 @@
+/* =====================================================================
+-- Copyright 2026
+-- IMMS GmbH
+-- All rights reserved
+--
+-- ---------------------------------------------------------------------
+-- Title: DFFs with different parameter sets
+-- ---------------------------------------------------------------------
+-- Author: Manuel Jirsak
+-- Associated Filename: dff_circuit_only_pos.v
+-- Description:
+--   Several nested modules with DFF-like constructs. Each DFF captures
+--   on positive clock edges.
+-- =====================================================================
+*/
+
 module Top (
     input CLK,
     input RSTN,
