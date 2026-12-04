@@ -11,6 +11,7 @@ nav:
     - Installation: user_guide/installation.md
     - General Information: user_guide/general_information.md
     - 01. Getting Started: user_guide/01_getting_started.ipynb
+    - 01a. Loading Designs: user_guide/01a_loading_designs.ipynb
     - 02. Accessing Circuit Data: user_guide/02_access_circuit_data.ipynb
     - 03. Searching through Circuits: user_guide/03_circuit_search.ipynb
     - 04. Modifying Circuits: user_guide/04_circuit_modification.ipynb
@@ -127,6 +128,7 @@ plugins:
     ignore_h1_titles: true
     execute: true
     execute_ignore:
+    - "user_guide/01a_loading_designs.ipynb" # doesn't work on purpose -> fictive paths
     - "user_guide/05_module_graphs.ipynb" # Too large
     - "user_guide/09_equivalence_checking.ipynb" # EQY missing
     - "user_guide/10_custom_search_and_replace.ipynb" # Too large
