@@ -11,17 +11,18 @@ nav:
     - Installation: user_guide/installation.md
     - General Information: user_guide/general_information.md
     - 01. Getting Started: user_guide/01_getting_started.ipynb
-    - 01a. Loading Designs: user_guide/01a_loading_designs.ipynb
-    - 02. Accessing Circuit Data: user_guide/02_access_circuit_data.ipynb
-    - 03. Searching through Circuits: user_guide/03_circuit_search.ipynb
-    - 04. Modifying Circuits: user_guide/04_circuit_modification.ipynb
-    - 05. Working with Module Graphs: user_guide/05_module_graphs.ipynb
-    - 06. Graph Visualization: user_guide/06_graph_visualization.ipynb
-    - 07. Pattern Matching: user_guide/07_pattern_matching.ipynb
-    - 08. Pattern Replacement: user_guide/08_pattern_replacement.ipynb
-    - 09. Executing Equivalence Checks: user_guide/09_equivalence_checking.ipynb
-    - 10. Implementing Custom Search & Replace Algorithms: user_guide/10_custom_search_and_replace.ipynb
-    - 11. Advanced Techniques for Custom Search & Replace Algorithms: user_guide/11_custom_search_and_replace_advanced.ipynb
+    - 02. Loading Designs: user_guide/02_loading_designs.ipynb
+    - 03. Accessing Circuit Data: user_guide/03_access_circuit_data.ipynb
+    - 04. Searching through Circuits: user_guide/04_circuit_search.ipynb
+    - 05. Modifying Circuits: user_guide/05_circuit_modification.ipynb
+    - 06. Working with Module Graphs: user_guide/06_module_graphs.ipynb
+    - 07. Graph Visualization: user_guide/07_graph_visualization.ipynb
+    - 08. Pattern Matching: user_guide/08_pattern_matching.ipynb
+    - 09. Pattern Replacement: user_guide/09_pattern_replacement.ipynb
+    - 10. Executing Equivalence Checks: user_guide/10_equivalence_checking.ipynb
+    - 11. Implementing Custom Search & Replace Algorithms: user_guide/11_custom_search_and_replace.ipynb
+    - 12. Advanced Techniques for Custom Search & Replace Algorithms: user_guide/12_custom_search_and_replace_advanced.ipynb
+    - 13. Gate Chain Optimizer: user_guide/13_gate_chain_optimizer.ipynb
     - Graph Visualization:
       - 01. Plotting Graphs: user_guide/visualization/01_plotting.ipynb
       - 02. Handling Graph Formats: user_guide/visualization/02_formatting.ipynb
@@ -128,12 +129,12 @@ plugins:
     ignore_h1_titles: true
     execute: true
     execute_ignore:
-    - "user_guide/01a_loading_designs.ipynb" # doesn't work on purpose -> fictive paths
-    - "user_guide/05_module_graphs.ipynb" # Too large
-    - "user_guide/09_equivalence_checking.ipynb" # EQY missing
-    - "user_guide/10_custom_search_and_replace.ipynb" # Too large
-    - "user_guide/11_custom_search_and_replace_advanced.ipynb" # Too large
-    - "user_guide/12_gate_chain_optimizer.ipynb" # Must be updated
+    - "user_guide/02_loading_designs.ipynb" # doesn't work on purpose -> fictive paths
+    - "user_guide/06_module_graphs.ipynb" # Too large
+    - "user_guide/10_equivalence_checking.ipynb" # EQY missing
+    - "user_guide/11_custom_search_and_replace.ipynb" # Too large
+    - "user_guide/12_custom_search_and_replace_advanced.ipynb" # Too large
+    - "user_guide/13_gate_chain_optimizer.ipynb" # Must be updated
     - "user_guide/routines/scan_chain_insertion/01_scan_chain_insertion.ipynb" # Some FutureWarning/DeprecationWarning -> must be updated
     - "user_guide/routines/scan_chain_insertion/02_DEF_output.ipynb" # Some FutureWarning/DeprecationWarning -> must be updated
     - "user_guide/vcd/01_basics.ipynb" # VCD/pywellen missing
