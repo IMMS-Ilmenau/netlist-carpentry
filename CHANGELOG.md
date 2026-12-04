@@ -1,6 +1,30 @@
-# Changelog 0.6.2 (2026-11-13)
+# Changelog 0.6.3
 
 ## ADDED
+- Added mapping of original (escaped) names to internal names
+  - Each Netlist element has a `metadata.yosys["original_name"]` entry containing the RTL name, which is either equal to the name itself, or the "escaped identifier" containing the actual special characters
+- Added documentation notebook explaining how to load different kinds of designs
+  - How to use the `ReadConfig` class
+  - Loading VHDL designs
+  - Loading `.f` files
+  - Passing custom Yosys scripts
+  - Passing already generated JSON netlists
+
+## CHANGED
+- `ElementPath` and subclasses are now `@dataclass` classes and do no longer extend `pydantic.BaseModel`
+- Updated notebook numbering in user documentation to include new 'Loading Designs' notebook
+
+## FIXED
+- Fixed minor type issues in reading process, by replacing `List[Union[str, Path]]` with `Sequence[Union[str, Path]]`
+- Fixed documentation links of the 'Getting Started' notebook in the online documentation
+- Fixed file headers for a bunch of RTL test files
+
+
+# Older Versions
+
+## Changelog 0.6.2 (2026-11-13)
+
+### ADDED
 - Added support for include files when reading designs: `ReadConfig.includes` can be set to a list of include directories, which are loaded in Yosys via `verilog_defaults`
 - Added `read_yosys()` function (`from netlist_carpentry import read_yosys`), which can be used to generate a JSON netlist with a custom Yosys script; `read_yosys()` returns a `Circuit` from the given Yosys script
 - Added `ReadVerilog.plugin_available()` method to check if a certain Yosys plugin (e.g. GHDL, SLang) is availabe and loadable in the current Yosys executable
@@ -13,18 +37,16 @@
 - Added `netlist_carpentry.core.types.IndexedSet` as an indexable alternative to `OrderedSet`, coupling list and set properties, allowing O(1) lookups and preventing double entries
 - `ElementPath` and subclasses (e.g. `InstancePath`, `PortSegmentPath`) can now be imported from `netlist_carpentry.core`
 
-## CHANGED
+### CHANGED
 - If the Yosys command `read_slang` is available, it is now used by default for SystemVerilog files, instead of `read_verilog -sv`
 
-## FIXED
+### FIXED
 - Fixed missing docstrings
 - Fixed bug where Yosys cells with undefined parameters cannot be read in (`x` values instead of integers), causing Netlist Carpentry to crash
 - Fixed performance issues when reading large circuits by simplifying several validation mechanisms
 - Fixed performance issues when writing large circuits by caching intermediate results and simplifying comparisons
 - Fixed `Circuit.get_from_path()` for pure `ElementPath` objects (i.e. no subtype, such as `PortSegmentPath` or `InstancePath`, plain `ElementPath` with no specified type) - now tries to resolve to a matching type via the same heuristics from `Circuit.get_path_from_str()`
 
-
-# Older Versions
 
 ## Changelog 0.6.1 (2026-11-05)
 
